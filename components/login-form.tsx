@@ -22,11 +22,6 @@ export function LoginForm({
 
   const isFormValid = email.trim().length > 0 && password.trim().length > 0;
 
-  const handleRestoreDemo = () => {
-    setEmail(DEMO_EMAIL);
-    setPassword(DEMO_PASSWORD);
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isFormValid) return;
@@ -110,18 +105,9 @@ export function LoginForm({
           />
         </div>
 
-        <div className="flex items-center justify-between text-sm pt-1">
-          <span className="text-slate-400 dark:text-zinc-400">
-            Credenciais demo pré-preenchidas
-          </span>
-          <button
-            type="button"
-            onClick={handleRestoreDemo}
-            className="font-semibold text-slate-800 dark:text-zinc-200 hover:text-blue-800 dark:hover:text-blue-400 transition-colors cursor-pointer"
-          >
-            Restaurar acesso
-          </button>
-        </div>
+        <p className="text-center text-xs text-slate-400 dark:text-zinc-500 pt-1">
+          Credenciais demonstrativas já preenchidas — basta clicar em Entrar.
+        </p>
 
         <button
           type="submit"
