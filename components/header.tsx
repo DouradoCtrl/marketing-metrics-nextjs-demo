@@ -1,0 +1,112 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { usePathname } from "next/navigation";
+
+import {
+    Breadcrumb,
+    BreadcrumbItem,
+    BreadcrumbLink,
+    BreadcrumbList,
+    BreadcrumbPage,
+    BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import { Separator } from "@/components/ui/separator";
+import { SidebarTrigger } from "@/components/ui/sidebar";
+import { ThemeToggle } from "@/components/theme-toggle";
+
+const BREADCRUMB_LABELS: Record<string, string> = {
+    // Rotas de Dashboard
+    "google-ads": "Google Ads",
+    "meta-ads": "Meta Ads",
+    "users-management": "Gerenciamento de Usuários",
+    "token-and-credentials": "Token e Credenciais",
+
+    profile: "Perfil",
+    me: "Meu Perfil",
+};
+
+interface HeaderProps {
+    children?: ReactNode;
+}
+
+export function Header({ children }: HeaderProps) {
+    const pathname = usePathname();
+
+    const segments = pathname
+        .split("/")
+        .filter(
+            (segment) =>
+                segment && segment !== "(dashboard)" && segment !== "(admin)",
+        );
+
+    const isProfileRoute = segments.includes("profile");
+    const processedSegments = isProfileRoute
+        ? segments.filter((s) => s !== "me")
+        : segments;
+
+    const breadcrumbs: Array<{
+        label: string;
+        href: string;
+        isLast: boolean;
+    }> = [
+        { label: "Dashboard", href: "/", isLast: processedSegments.length === 0 },
+        ...processedSegments.map((segment, idx) => {
+            const isLast = idx === processedSegments.length - 1;
+            let href = "/" + processedSegments.slice(0, idx + 1).join("/");
+
+            if (segment === "profile") {
+                href = "/profile/me";
+            }
+
+            return {
+                label:
+                    BREADCRUMB_LABELS[segment] ||
+                    segment.charAt(0).toUpperCase() + segment.slice(1),
+                href,
+                isLast,
+            };
+        }),
+    ];
+
+    return (
+        <header className="relative z-50 bg-background flex h-(--header-height) shrink-0 items-center justify-between gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height) px-4 lg:px-6">
+            <div className="flex items-center gap-1 lg:gap-2">
+                <SidebarTrigger className="-ml-1" />
+                <Separator
+                    orientation="vertical"
+                    className="mx-2 data-[orientation=vertical]:h-4"
+                />
+                <Breadcrumb className="hidden sm:flex">
+                    <BreadcrumbList>
+                        {breadcrumbs.map((crumb, idx) => (
+                            <BreadcrumbItem key={idx}>
+                                {crumb.isLast ? (
+                                    <BreadcrumbPage className="text-sm font-medium">
+                                        {crumb.label}
+                                    </BreadcrumbPage>
+                                ) : (
+                                    <>
+                                        <BreadcrumbLink href={crumb.href} className="text-sm">
+                                            {crumb.label}
+                                        </BreadcrumbLink>
+                                        <BreadcrumbSeparator />
+                                    </>
+                                )}
+                            </BreadcrumbItem>
+                        ))}
+                    </BreadcrumbList>
+                </Breadcrumb>
+            </div>
+            
+            <div className="flex items-center gap-2">
+                {children && (
+                    <div className="flex items-center">
+                        {children}
+                    </div>
+                )}
+                <ThemeToggle />
+            </div>
+        </header>
+    );
+}
