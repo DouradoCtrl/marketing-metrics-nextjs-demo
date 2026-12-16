@@ -318,7 +318,10 @@ export function FunnelView({
 
               <div className="relative w-44 h-44 md:w-48 md:h-48 flex items-center justify-center">
                 {/* SVG do anel de progresso circular */}
-                <svg className="absolute inset-0 w-full h-full -rotate-90">
+                <svg
+                  viewBox="0 0 192 192"
+                  className="absolute inset-0 w-full h-full -rotate-90"
+                >
                   {/* Círculo do canal (Background) */}
                   <circle
                     cx="96"
