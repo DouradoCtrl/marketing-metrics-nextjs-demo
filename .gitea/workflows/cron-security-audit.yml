@@ -1,0 +1,73 @@
+# ==============================================================================
+# Auditoria de Segurança Agendada (SCA e SAST)
+# Varre as dependências (OSV) e o código fonte (Semgrep) em busca de vulnerabilidades.
+# ==============================================================================
+name: Scheduled Security Audit
+
+on:
+  schedule:
+    # 11:00 UTC corresponde a 08:00 Horário de Brasília (BRT)
+    - cron: '0 11 * * *'
+  workflow_dispatch: # Permite execução manual no painel do Gitea
+
+jobs:
+  # ============================================================================
+  # 1. Auditoria de Dependências (SCA) com OSV-Scanner
+  # ============================================================================
+  osv-scanner-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+
+      - name: Install OSV-Scanner
+        run: |
+          curl -sS -L "https://github.com/google/osv-scanner/releases/latest/download/osv-scanner_linux_amd64" -o osv-scanner
+          chmod +x osv-scanner
+
+      - name: Run OSV-Scanner
+        # O || true impede que a pipeline quebre, garantindo que o arquivo sarif seja enviado ao Dojo
+        run: ./osv-scanner --format sarif -r . > osv-report.sarif || true
+
+      - name: Upload OSV to DefectDojo
+        run: |
+          curl -sS --fail-with-body -X POST "https://defectdojo.example.com/api/v2/reimport-scan/" \
+            -H "Authorization: Token ${{ secrets.DEFECTDOJO_API_TOKEN }}" \
+            -F "scan_type=SARIF" \
+            -F "file=@osv-report.sarif" \
+            -F "product_name=${{ github.repository }}" \
+            -F "product_type_name=Research and Development" \
+            -F "engagement_name=Auditoria OSV-Scanner (SCA)" \
+            -F "auto_create_context=true" \
+            -F "active=true" \
+            -F "verified=true"
+
+  # ============================================================================
+  # 2. Auditoria de Código (SAST) com Semgrep
+  # ============================================================================
+  semgrep-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+
+      - name: Install Semgrep
+        run: pipx install semgrep
+
+      - name: Run Semgrep
+        # Roda o Semgrep usando as regras padrão recomendadas pela comunidade
+        # O || true impede que a pipeline quebre, garantindo o envio do relatório
+        run: ~/.local/bin/semgrep scan --config "p/default" --sarif --output semgrep-report.sarif || true
+
+      - name: Upload Semgrep to DefectDojo
+        run: |
+          curl -sS --fail-with-body -X POST "https://defectdojo.example.com/api/v2/reimport-scan/" \
+            -H "Authorization: Token ${{ secrets.DEFECTDOJO_API_TOKEN }}" \
+            -F "scan_type=SARIF" \
+            -F "file=@semgrep-report.sarif" \
+            -F "product_name=${{ github.repository }}" \
+            -F "product_type_name=Research and Development" \
+            -F "engagement_name=Auditoria Semgrep (SAST)" \
+            -F "auto_create_context=true" \
+            -F "active=true" \
+            -F "verified=true"

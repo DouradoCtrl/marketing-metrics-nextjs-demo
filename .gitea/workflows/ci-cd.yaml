@@ -1,0 +1,163 @@
+# ==============================================================================
+# Pipeline CI/CD - Next.js Frontend Gatekeeper & Deploy
+# ==============================================================================
+name: CI Gatekeeper Pipeline - Next.js Frontend
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  # ============================================================
+  # ESTÁGIO 1: Auditoria NPM, Linting e OSV Scanner (SCA)
+  # ============================================================
+  audit-and-lint:
+    name: 1. Auditoria Node & Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do Código
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@e51e5fe84fc33b4c73ebe40526b2694712b5b858
+        with:
+          node-version: '20'
+
+      - name: Instalar Dependências
+        run: npm ci
+
+      - name: Executar Linter
+        run: npm run lint
+
+      - name: Executar OSV-Scanner (SCA)
+        run: |
+          echo "--- Rodando OSV-Scanner ---"
+          curl -sS -L "https://github.com/google/osv-scanner/releases/latest/download/osv-scanner_linux_amd64" -o osv-scanner
+          chmod +x osv-scanner
+          ./osv-scanner -r .
+
+  # ============================================================
+  # ESTÁGIO 2: Análise Estática de Código (SAST)
+  # ============================================================
+  security-audit-semgrep:
+    name: 2. Análise de Código (Semgrep SAST)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do Código
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+
+      - name: Instalar Semgrep
+        run: pipx install semgrep
+
+      - name: Executar Semgrep Scan (Bloqueante)
+        run: ~/.local/bin/semgrep scan --config auto --error
+
+  # ============================================================
+  # ESTÁGIO 3: Build e Docker Push
+  # ============================================================
+  build-and-push:
+    name: 3. Build e Docker Push
+    needs: [audit-and-lint, security-audit-semgrep]
+    runs-on: ubuntu-latest
+    
+    env:
+      REGISTRY: ghcr.io
+      IMAGE_NAME: ${{ github.repository }}
+
+    steps:
+      - name: Checkout do Código
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@5b9cf3909b54a280b6df6eee035755eb1f2fd611
+
+      - name: Login to Gitea Container Registry
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.TOKEN_GITEA }}
+
+      - name: Build and Push Docker Image
+        uses: docker/build-push-action@11aabf2b92e5c881c944bb441f1201dd668aeefb
+        with:
+          context: .
+          target: runner
+          push: true
+          build-args: |
+            NEXT_PUBLIC_API_URL=https://api-marketing-metrics.example.com/api/v1
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+
+  # ============================================================
+  # ESTÁGIO 4: CD / Implantação Contínua no K3s
+  # ============================================================
+  deploy:
+    name: 4. Deploy no K3s
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    
+    env:
+      REGISTRY: ghcr.io
+
+    steps:
+      - name: Checkout do Código
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+
+      - name: Copy K8s Manifests to Production
+        uses: appleboy/scp-action@6dba043acb2fa9973346e5025373dd76f2a50779
+        with:
+          host: ${{ secrets.PROD_HOST }}
+          username: ${{ secrets.PROD_USER }}
+          port: ${{ secrets.PROD_PORT }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source: "k8s/"
+          target: "/opt/marketing-metrics-kubernetes/nextjs"
+
+      - name: Deploy to Production (K3s)
+        uses: appleboy/ssh-action@b838bc2f27cd449b957159452d432aff91697637
+        env:
+          NEXTAUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET }}
+        with:
+          host: ${{ secrets.PROD_HOST }}
+          username: ${{ secrets.PROD_USER }}
+          port: ${{ secrets.PROD_PORT }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          envs: NEXTAUTH_SECRET
+          script: |
+            set -e
+
+            export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+            cd /opt/marketing-metrics-kubernetes/nextjs
+
+            k3s kubectl -n marketing-ns create secret generic marketing-nextjs-secrets \
+              --from-literal=NEXTAUTH_SECRET="${NEXTAUTH_SECRET:-dev123}" \
+              --dry-run=client -o yaml | k3s kubectl apply -f -
+
+            k3s kubectl -n marketing-ns create secret docker-registry regcred \
+              --docker-server="${{ env.REGISTRY }}" \
+              --docker-username="${{ github.actor }}" \
+              --docker-password="${{ secrets.TOKEN_GITEA }}" \
+              --dry-run=client -o yaml | k3s kubectl apply -f -
+
+            # Aplica os recursos K8s do frontend
+            k3s kubectl apply -R -f k8s/
+
+            # Reinicia o deployment do frontend para baixar nova imagem
+            k3s kubectl -n marketing-ns rollout restart deployment/frontend-deploy
+
+            echo "Aguardando inicialização do Next.js no cluster K3s..."
+            k3s kubectl -n marketing-ns rollout status deployment/frontend-deploy --timeout=180s || {
+              echo "Falha no deploy! Coletando detalhes do Pod para depuração (describe):"
+              POD_NAME=$(k3s kubectl -n marketing-ns get pods -l app=frontend --no-headers -o custom-columns=":metadata.name" | head -n 1)
+              k3s kubectl -n marketing-ns describe pod $POD_NAME
+              exit 1
+            }
+
+            echo "Deploy do Frontend concluído com sucesso!"
