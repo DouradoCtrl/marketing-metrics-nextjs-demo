@@ -1,4 +1,5 @@
 import { AppSidebar } from "@/components/app-sidebar";
+import { DemoWelcomeModal } from "@/components/demo-welcome-modal";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 
 export default function DashboardLayout({
@@ -35,6 +36,7 @@ export default function DashboardLayout({
 
             {/* Main Content Area */}
             <div className="relative z-10 flex flex-col flex-1 w-full">
+              <DemoWelcomeModal />
               {children}
             </div>
         </SidebarInset>

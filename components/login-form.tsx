@@ -105,7 +105,7 @@ export function LoginForm({
           />
         </div>
 
-        <p className="text-center text-[11px] text-slate-400 dark:text-zinc-500 pt-0.5">
+        <p className="text-center text-xs sm:text-sm font-medium text-slate-500 dark:text-zinc-400 pt-1">
           Credenciais demonstrativas já preenchidas — basta clicar em Entrar.
         </p>
 
