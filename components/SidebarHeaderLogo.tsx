@@ -18,8 +18,8 @@ export function SidebarHeaderLogo() {
         <SidebarMenuButton size="lg">
           <Link href="/">
             <div className="flex items-center gap-3">
-              <div className="shrink-0 rounded-lg bg-blue-800 p-1">
-                <Image src="/logo.svg" alt="Logo" width={24} height={24} />
+              <div className="shrink-0 rounded-xl bg-blue-800 p-2">
+                <Image src="/logo.svg" alt="Logo" width={26} height={26} />
               </div>
               {/* Mostra o texto apenas quando a sidebar está expandida */}
               {state === "expanded" && (

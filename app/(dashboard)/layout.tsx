@@ -35,9 +35,6 @@ export default function DashboardLayout({
 
             {/* Main Content Area */}
             <div className="relative z-10 flex flex-col flex-1 w-full">
-              <div className="bg-blue-600/10 border-b border-blue-500/20 px-4 py-1.5 text-center text-xs font-medium text-blue-700 dark:text-blue-300">
-                Ambiente de Demonstração Interativa — Dados fictícios simulando a API Spring Boot (Meta Ads, Google Ads, Vendas e Mensagens).
-              </div>
               {children}
             </div>
         </SidebarInset>
