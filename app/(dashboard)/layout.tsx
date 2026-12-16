@@ -7,9 +7,9 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <SidebarProvider>
+    <SidebarProvider className="bg-sidebar">
         <AppSidebar />
-        <SidebarInset className="overflow-hidden min-h-screen relative">
+        <SidebarInset className="overflow-hidden md:peer-data-[variant=inset]:min-h-[calc(100svh-1rem)] relative">
             {/* Padrão Dot Matrix para Light Mode */}
             <div 
               className="absolute inset-0 pointer-events-none opacity-[0.3] dark:opacity-0 mix-blend-multiply transition-opacity duration-500"
