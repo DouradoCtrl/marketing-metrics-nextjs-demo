@@ -1,28 +1,42 @@
-# Marketing Metrics — Painel de Tráfego Pago (Showcase Demo)
+# Marketing Metrics
 
-Plataforma analítica em **Next.js 16 (App Router)**, **React 19**, **Tailwind CSS v4**, **shadcn/ui** e **Recharts** para consolidação de campanhas de **Google Ads**, **Meta Ads**, **Vendas** e **Mensagens**, originalmente desenvolvida para consumir uma API em **Java Spring Boot**.
+Aplicação web em **Next.js (App Router)** para consolidação e análise de métricas de tráfego pago (**Google Ads** e **Meta Ads**), funil de conversão, vendas e leads, originalmente projetada para integração com back-end em **Java Spring Boot**.
 
-> **Modo Demonstração:** Este repositório público executa com uma camada de mock centralizada (`services/mockApi.ts`) que intercepta o cliente HTTP (`services/api.ts`) e simula filtros por período, métricas mensais, paginação e operações CRUD em memória — permitindo testar todas as telas sem depender de credenciais reais de anúncios ou back-end externo.
+Esta versão pública executa em **modo demonstração** por meio de uma camada de mock centralizada (`services/mockApi.ts`) acoplada ao cliente HTTP (`services/api.ts`), permitindo explorar filtros por período, gráficos e operações CRUD em memória sem depender de credenciais reais de anúncios ou banco de dados externo.
 
-## Funcionalidades
+## Stack
 
-- **Dashboard Geral:** Consolidação de impressões, conversas, vendas, taxa de conversão e investimento (Meta Ads e Google Ads) com filtros rápidos e avançados por período.
-- **Google Ads e Meta Ads:** Listagem de campanhas, controle de orçamento mensal, gráficos interativos de linha e detalhamento mensal por campanha.
-- **Vendas e Mensagens:** Gestão completa (CRUD) por período com gráficos de evolução mensal.
-- **Administração (RBAC):** Gerenciamento de usuários e painel de credenciais/tokens de integração, protegido via NextAuth e middleware de rotas.
-- **Tema Claro e Escuro:** Alternância completa via `next-themes`.
+- **Front-end:** Next.js 16, React 19, TypeScript, Tailwind CSS v4, shadcn/ui, Recharts
+- **Autenticação e Autorização:** NextAuth.js (JWT + CredentialsProvider) e middleware de proteção de rotas com RBAC (`ADMIN` / `USER`)
+- **Infraestrutura e DevSecOps:** Docker, Docker Compose, manifests Kubernetes (`Deployment`, `Service`, `Ingress` Traefik) e pipelines CI/CD com ESLint, OSV-Scanner (SCA) e Semgrep (SAST)
 
-## Como executar localmente
+## Módulos
+
+- **Dashboard Geral:** visão consolidada de impressões, conversas, vendas, taxa de conversão, investimento por plataforma e tendências mensais.
+- **Google Ads e Meta Ads:** listagem de campanhas, acompanhamento de orçamento mensal, gráficos interativos e detalhamento mensal por campanha.
+- **Vendas e Mensagens:** cadastro, edição, exclusão e filtragem por período com gráficos de evolução mensal.
+- **Administração:** gerenciamento de usuários, edição de perfil e gerenciamento de tokens/credenciais de integração.
+
+## Execução Local
 
 ```bash
 npm install
 npm run dev
 ```
 
-Acesse `http://localhost:3000` e clique em **Entrar** com as credenciais demonstrativas já preenchidas (`demo@marketingmetrics.dev` / `demo1234`).
+Acesse `http://localhost:3000`. As credenciais demonstrativas (`demo@marketingmetrics.dev` / `demo1234`) já vêm preenchidas na tela de login.
+
+## Variáveis de Ambiente
+
+Consulte `.env.example`:
+
+- `NEXT_PUBLIC_DEMO_MODE=true` — ativa a camada de dados mockados (padrão neste repositório).
+- `NEXTAUTH_SECRET` — chave secreta de assinatura JWT do NextAuth.
+- `NEXTAUTH_URL` — URL pública da aplicação em produção.
+- `NEXT_PUBLIC_API_URL` — URL base da API Spring Boot (utilizada apenas quando `NEXT_PUBLIC_DEMO_MODE=false`).
 
 ## Deploy na Vercel
 
-1. Importe este repositório na Vercel.
-2. Opcionalmente configure `NEXTAUTH_SECRET` nas variáveis de ambiente do projeto.
-3. Faça o deploy — nenhuma configuração de banco de dados ou API externa é necessária.
+1. Importe o repositório na Vercel.
+2. Configure `NEXTAUTH_SECRET` nas variáveis de ambiente do projeto (opcional em modo demo).
+3. Execute o deploy.
