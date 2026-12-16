@@ -1,6 +1,6 @@
 # Marketing Metrics
 
-Aplicação web em **Next.js (App Router)** para consolidação e análise de métricas de tráfego pago (**Google Ads** e **Meta Ads**), funil de conversão, vendas e leads, originalmente projetada para integração com back-end em **Java Spring Boot**.
+Aplicação web em **Next.js (App Router)** para consolidação e análise de métricas de tráfego pago (**Google Ads** e **Meta Ads**), funil de conversão, vendas e leads, originalmente projetada para integração com back-end em **Java Spring Boot** ([repositório da API](https://github.com/DouradoCtrl/spring-trafego-pago-api)).
 
 Esta versão pública executa em **modo demonstração** por meio de uma camada de mock centralizada (`services/mockApi.ts`) acoplada ao cliente HTTP (`services/api.ts`), permitindo explorar filtros por período, gráficos e operações CRUD em memória sem depender de credenciais reais de anúncios ou banco de dados externo.
 
