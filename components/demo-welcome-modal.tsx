@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Info, Database, RotateCcw, ShieldCheck } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -16,73 +15,44 @@ export function DemoWelcomeModal() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="sm:max-w-xl rounded-3xl p-6 sm:p-8 border-border/80">
-        <DialogHeader className="space-y-4 text-left">
-          <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-800 text-white shadow-xs">
-            <Info className="size-6" />
-          </div>
-
-          <div className="space-y-1.5">
-            <DialogTitle className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              Ambiente de Demonstração
-            </DialogTitle>
-            <DialogDescription className="text-sm sm:text-base leading-relaxed">
-              Esta aplicação está operando em modo demonstrativo interativo,
-              simulando localmente a API em Java Spring Boot.
-            </DialogDescription>
-          </div>
+      <DialogContent className="sm:max-w-lg rounded-2xl p-6 sm:p-8 gap-6 border-border bg-card">
+        <DialogHeader className="space-y-2 text-left">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-blue-700 dark:text-blue-400">
+            Modo Demonstração
+          </p>
+          <DialogTitle className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+            Todos os dados são fictícios
+          </DialogTitle>
+          <DialogDescription className="text-sm leading-relaxed text-muted-foreground pt-1">
+            Este painel roda sem back-end externo, simulando a API em Spring
+            Boot com dados de exemplo para fins de portfólio.
+          </DialogDescription>
         </DialogHeader>
 
-        <div className="my-2 space-y-3">
-          <div className="flex items-start gap-3.5 rounded-2xl border border-border/70 bg-muted/40 p-4">
-            <Database className="mt-0.5 size-5 shrink-0 text-blue-600 dark:text-blue-400" />
-            <div className="text-sm leading-relaxed">
-              <p className="font-semibold text-foreground">
-                Todos os dados exibidos são 100% fictícios
-              </p>
-              <p className="text-muted-foreground mt-0.5">
-                Campanhas de Google Ads e Meta Ads, métricas de funil, vendas,
-                mensagens, usuários e credenciais foram gerados exclusivamente
-                para fins de demonstração.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-3.5 rounded-2xl border border-border/70 bg-muted/40 p-4">
-            <RotateCcw className="mt-0.5 size-5 shrink-0 text-amber-600 dark:text-amber-400" />
-            <div className="text-sm leading-relaxed">
-              <p className="font-semibold text-foreground">
-                Alterações ficam apenas na sessão do navegador
-              </p>
-              <p className="text-muted-foreground mt-0.5">
-                Você pode cadastrar, editar e excluir registros livremente, mas
-                nenhuma modificação é gravada em servidor — tudo será resetado
-                assim que você recarregar a página.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-3.5 rounded-2xl border border-border/70 bg-muted/40 p-4">
-            <ShieldCheck className="mt-0.5 size-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-            <div className="text-sm leading-relaxed">
-              <p className="font-semibold text-foreground">
-                Sessão isolada e segura
-              </p>
-              <p className="text-muted-foreground mt-0.5">
-                Suas interações são visíveis apenas na sua aba atual e não
-                afetam outros visitantes.
-              </p>
-            </div>
-          </div>
+        <div className="border-t border-border pt-5 space-y-3 text-sm leading-relaxed text-muted-foreground">
+          <p>
+            <strong className="font-semibold text-foreground">
+              Alterações locais:
+            </strong>{" "}
+            você pode criar, editar e excluir vendas, mensagens, usuários e
+            credenciais livremente durante a navegação.
+          </p>
+          <p>
+            <strong className="font-semibold text-foreground">
+              Reset ao recarregar:
+            </strong>{" "}
+            tudo fica salvo apenas na sessão atual do navegador e será perdido
+            assim que a página for recarregada.
+          </p>
         </div>
 
-        <DialogFooter className="mt-2 sm:justify-stretch">
+        <DialogFooter className="pt-1 sm:justify-end">
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="w-full h-12 rounded-2xl bg-blue-800 hover:bg-blue-700 text-white font-bold text-sm sm:text-base shadow-xs transition-all active:scale-[0.99] cursor-pointer"
+            className="w-full sm:w-auto h-11 px-6 rounded-xl bg-blue-800 hover:bg-blue-700 text-white font-semibold text-sm shadow-xs transition-all active:scale-[0.99] cursor-pointer"
           >
-            Entendi, explorar o painel
+            Continuar para o painel
           </button>
         </DialogFooter>
       </DialogContent>
