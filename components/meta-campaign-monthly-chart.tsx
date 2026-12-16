@@ -1,0 +1,238 @@
+"use client"
+import { useEffect, useState } from "react"
+import { TrendingUp, MousePointerClick, Eye, DollarSign, Activity } from "lucide-react"
+import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts"
+import { format, parseISO } from "date-fns"
+import { ptBR } from "date-fns/locale"
+
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardFooter,
+    CardHeader,
+    CardTitle,
+} from "@/components/ui/card"
+import {
+    ChartContainer,
+    ChartTooltip,
+    ChartTooltipContent,
+    type ChartConfig,
+} from "@/components/ui/chart"
+import { Skeleton } from "@/components/ui/skeleton"
+import { cn } from "@/lib/utils"
+import { fetchAccountInsights } from "../services/MetaAdsDashboardService"
+
+const chartConfig = {
+    clicks: { label: "Cliques", color: "#3b82f6", icon: MousePointerClick },
+    impressions: { label: "Impressões", color: "#8b5cf6", icon: Eye },
+    cost: { label: "Custo (R$)", color: "#10b981", icon: DollarSign },
+    cpc: { label: "CPC Médio", color: "#f59e0b", icon: Activity },
+} satisfies ChartConfig
+
+interface ChartDataPoint {
+    month: string;
+    clicks: number;
+    impressions: number;
+    cost: number;
+    cpc: number;
+    fullDate: string;
+}
+
+interface MetaCampaignMonthlyChartProps {
+    accessToken: string;
+    startDate: Date | null;
+    endDate: Date | null;
+    className?: string;
+}
+
+export function MetaCampaignMonthlyChart({ accessToken, startDate, endDate, className }: MetaCampaignMonthlyChartProps) {
+    const [data, setData] = useState<ChartDataPoint[]>([])
+    const [loading, setLoading] = useState(true)
+
+    const [activeLines, setActiveLines] = useState({
+        clicks: true,
+        impressions: true,
+        cost: true,
+        cpc: true,
+    })
+
+    const toggleLine = (key: keyof typeof activeLines) => {
+        setActiveLines((prev) => ({ ...prev, [key]: !prev[key] }))
+    }
+
+    useEffect(() => {
+        const loadMonthlyMetrics = async () => {
+            if (!accessToken || !startDate || !endDate) return
+
+            setLoading(true)
+
+            try {
+                const dateRange = {
+                    date_start: format(startDate, "yyyy-MM-dd"),
+                    date_stop: format(endDate, "yyyy-MM-dd"),
+                }
+                const response = await fetchAccountInsights(dateRange, accessToken, "monthly")
+                const results = response.data || []
+
+                if (results.length > 0) {
+                    const formattedData: ChartDataPoint[] = results.map((item) => {
+                        const dateStart = item.date_start || ""
+                        const date = parseISO(dateStart)
+                        return {
+                            month: format(date, "MMM/yy", { locale: ptBR }),
+                            clicks: Number(item.clicks || 0),
+                            impressions: Number(item.impressions || 0),
+                            cost: Number(item.spend || 0),
+                            cpc: Number(Number(item.cpc || 0).toFixed(2)),
+                            fullDate: dateStart
+                        }
+                    })
+
+                    formattedData.sort((a, b) => new Date(a.fullDate).getTime() - new Date(b.fullDate).getTime())
+                    setData(formattedData)
+                } else {
+                    setData([])
+                }
+            } catch (error) {
+                console.error("Erro ao carregar gráfico do Meta Ads:", error)
+            } finally {
+                setLoading(false)
+            }
+        }
+
+        loadMonthlyMetrics()
+    }, [accessToken, startDate, endDate])
+
+    if (loading) {
+        return (
+            <Card className={cn("w-full", className)}>
+                <CardHeader><Skeleton className="h-6 w-1/4 mb-2" /><Skeleton className="h-4 w-1/3" /></CardHeader>
+                <CardContent><Skeleton className="h-[300px] w-full" /></CardContent>
+            </Card>
+        )
+    }
+
+    return (
+        <Card className={cn("w-full", className)}>
+            <CardHeader>
+                <CardTitle>Desempenho Geral - Gráfico de Linhas (Meta Ads)</CardTitle>
+                <CardDescription>
+                    {startDate ? format(startDate, "dd/MM/yyyy") : "..."} a {endDate ? format(endDate, "dd/MM/yyyy") : "..."}
+                </CardDescription>
+
+                <div className="flex flex-wrap gap-2 pt-4">
+                    {(Object.keys(chartConfig) as Array<keyof typeof chartConfig>).map((key) => {
+                        const config = chartConfig[key]
+                        const Icon = config.icon
+                        const isActive = activeLines[key]
+
+                        return (
+                            <button
+                                key={key}
+                                onClick={() => toggleLine(key)}
+                                className={`flex items-center rounded-md px-3 py-1.5 text-xs font-semibold transition-colors border ${
+                                    isActive
+                                        ? "text-white"
+                                        : "bg-transparent text-foreground opacity-50 hover:opacity-100"
+                                }`}
+                                style={
+                                    isActive
+                                        ? { backgroundColor: config.color, borderColor: config.color }
+                                        : { borderColor: config.color }
+                                }
+                            >
+                                <Icon className="mr-1.5 h-3.5 w-3.5" />
+                                {config.label}
+                            </button>
+                        )
+                    })}
+                </div>
+            </CardHeader>
+
+            <CardContent>
+                <ChartContainer config={chartConfig} className="aspect-[2/1] md:aspect-auto md:h-[350px]">
+                    <LineChart
+                        accessibilityLayer
+                        data={data}
+                        margin={{ left: 12, right: 12, top: 20 }}
+                    >
+                        <CartesianGrid vertical={false} />
+                        <XAxis
+                            dataKey="month"
+                            tickLine={false}
+                            axisLine={false}
+                            tickMargin={8}
+                            padding={{ left: 32, right: 32 }}
+                        />
+
+                        {/* Eixos independentes para escala perfeita das curvas */}
+                        <YAxis yAxisId="clicks" hide domain={['auto', 'auto']} />
+                        <YAxis yAxisId="impressions" hide domain={['auto', 'auto']} />
+                        <YAxis yAxisId="cost" hide domain={['auto', 'auto']} />
+                        <YAxis yAxisId="cpc" hide domain={['auto', 'auto']} />
+
+                        <ChartTooltip
+                            cursor={{ stroke: '#ddd', strokeWidth: 1 }}
+                            content={<ChartTooltipContent hideLabel className="w-[180px]" />}
+                        />
+
+                        <Line
+                            yAxisId="clicks"
+                            hide={!activeLines.clicks}
+                            dataKey="clicks"
+                            type="linear"
+                            stroke="var(--color-clicks)"
+                            strokeWidth={2}
+                            dot={false}
+                            connectNulls
+                        />
+                        <Line
+                            yAxisId="impressions"
+                            hide={!activeLines.impressions}
+                            dataKey="impressions"
+                            type="linear"
+                            stroke="var(--color-impressions)"
+                            strokeWidth={2}
+                            dot={false}
+                            connectNulls
+                        />
+                        <Line
+                            yAxisId="cost"
+                            hide={!activeLines.cost}
+                            dataKey="cost"
+                            type="linear"
+                            stroke="var(--color-cost)"
+                            strokeWidth={2}
+                            dot={false}
+                            connectNulls
+                        />
+                        <Line
+                            yAxisId="cpc"
+                            hide={!activeLines.cpc}
+                            dataKey="cpc"
+                            type="linear"
+                            stroke="var(--color-cpc)"
+                            strokeWidth={2}
+                            dot={false}
+                            connectNulls
+                        />
+                    </LineChart>
+                </ChartContainer>
+            </CardContent>
+
+            <CardFooter className="flex-col items-start gap-2 text-sm">
+                <div className="flex gap-2 leading-none font-medium">
+                    {data.length > 0 ? (
+                        <>Análise interativa baseada em {data.length} meses <TrendingUp className="h-4 w-4" /></>
+                    ) : (
+                        "Nenhum dado encontrado para este período"
+                    )}
+                </div>
+                <div className="leading-none text-muted-foreground">
+                    Clique nos botões acima para isolar ou combinar métricas.
+                </div>
+            </CardFooter>
+        </Card>
+    )
+}
