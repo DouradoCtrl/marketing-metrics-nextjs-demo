@@ -6,7 +6,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen w-full bg-white dark:bg-zinc-950 grid grid-cols-1 lg:grid-cols-2 p-3 sm:p-4 lg:p-5 selection:bg-blue-900 selection:text-white transition-colors duration-300">
       {/* Painel Esquerdo — Editorial Brand Canvas */}
-      <aside className="hidden lg:flex relative flex-col justify-between overflow-hidden rounded-[28px] bg-blue-800 p-10 xl:p-12 text-white">
+      <aside className="hidden lg:flex relative flex-col justify-between overflow-hidden rounded-[24px] bg-blue-800 p-8 xl:p-10 text-white">
         {/* Linhas verticais arquitetônicas sutis */}
         <div
           aria-hidden="true"
@@ -40,12 +40,12 @@ export default function LoginPage() {
         </div>
 
         {/* Ilustração monoline minimalista */}
-        <div className="relative z-10 flex flex-1 items-center justify-center py-8">
+        <div className="relative z-10 flex flex-1 items-center justify-center py-6">
           <svg
             viewBox="0 0 240 240"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
-            className="w-48 h-48 xl:w-56 xl:h-56 drop-shadow-sm"
+            className="w-36 h-36 xl:w-44 xl:h-44 drop-shadow-sm"
             aria-hidden="true"
           >
             {/* Círculos concêntricos sutis */}
@@ -122,13 +122,13 @@ export default function LoginPage() {
         </div>
 
         {/* Chamada editorial */}
-        <div className="relative z-10 max-w-lg">
-          <h2 className="font-serif font-normal text-4xl xl:text-[3.25rem] leading-[1.15] tracking-tight text-white">
+        <div className="relative z-10 max-w-md">
+          <h2 className="font-serif font-normal text-3xl xl:text-4xl leading-[1.15] tracking-tight text-white">
             Seus dados de tráfego
             <br />
             <span className="italic">em decisões reais.</span>
           </h2>
-          <p className="mt-4 max-w-md text-sm xl:text-base leading-relaxed text-blue-100/90">
+          <p className="mt-3 max-w-sm text-xs xl:text-sm leading-relaxed text-blue-100/90">
             Acompanhe campanhas do Google Ads e Meta Ads, funil de vendas e
             retorno sobre investimento em um único painel.
           </p>
@@ -136,35 +136,35 @@ export default function LoginPage() {
       </aside>
 
       {/* Painel Direito — Formulário limpo e respirado */}
-      <main className="relative flex flex-col justify-between items-center bg-white dark:bg-zinc-950 px-6 py-8 sm:px-12 lg:px-16 xl:px-24">
+      <main className="relative flex flex-col justify-between items-center bg-white dark:bg-zinc-950 px-6 py-6 sm:px-10 lg:px-14 xl:px-20">
         <div className="absolute top-4 right-4 sm:top-6 sm:right-6">
           <ThemeToggle />
         </div>
 
-        {/* Marca no topo */}
-        <div className="pt-2 lg:pt-6 flex items-center gap-2.5">
-          <div className="shrink-0 rounded-xl bg-blue-800 p-1.5">
-            <img src="/logo.svg" alt="Nexa Marketing Metrics" className="size-5 block" />
+        {/* Marca destacada no topo */}
+        <div className="pt-2 lg:pt-4 flex items-center gap-3.5">
+          <div className="shrink-0 rounded-2xl bg-blue-800 p-2.5 shadow-sm">
+            <img src="/logo.svg" alt="Nexa Marketing Metrics" className="size-7 block" />
           </div>
           <div className="leading-none">
-            <span className="font-bold text-base tracking-tight text-slate-900 dark:text-white block">
+            <span className="font-extrabold text-2xl tracking-tight text-slate-900 dark:text-white block">
               Nexa
             </span>
-            <span className="text-[11px] text-slate-400 dark:text-zinc-500 font-medium block mt-0.5">
+            <span className="text-xs text-slate-400 dark:text-zinc-400 font-medium block mt-1">
               Marketing Metrics
             </span>
           </div>
         </div>
 
         {/* Formulário centralizado */}
-        <div className="w-full max-w-[460px] xl:max-w-[500px] my-auto py-10">
+        <div className="w-full max-w-[390px] xl:max-w-[420px] my-auto py-8">
           <Suspense fallback={null}>
             <LoginForm />
           </Suspense>
         </div>
 
         {/* Rodapé discreto */}
-        <footer className="pb-2 text-center text-sm text-slate-400 dark:text-zinc-500">
+        <footer className="pb-1 text-center text-xs text-slate-400 dark:text-zinc-500">
           © {new Date().getFullYear()} Marketing Metrics · Ambiente demonstrativo interativo
         </footer>
       </main>

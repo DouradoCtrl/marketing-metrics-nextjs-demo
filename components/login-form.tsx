@@ -53,24 +53,24 @@ export function LoginForm({
 
   return (
     <div className="w-full">
-      <div className="text-center mb-10">
-        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+      <div className="text-center mb-7">
+        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
           Bem-vindo de volta
         </h1>
-        <p className="text-slate-400 dark:text-zinc-400 text-sm sm:text-base mt-2.5">
+        <p className="text-slate-400 dark:text-zinc-400 text-xs sm:text-sm mt-2">
           Digite suas credenciais para acessar o painel
         </p>
       </div>
 
       <form
-        className={cn("space-y-6", className)}
+        className={cn("space-y-4", className)}
         onSubmit={handleSubmit}
         {...props}
       >
         <div>
           <label
             htmlFor="email"
-            className="block text-sm font-semibold text-slate-800 dark:text-zinc-200 mb-2"
+            className="block text-xs font-semibold text-slate-800 dark:text-zinc-200 mb-1.5"
           >
             E-mail
           </label>
@@ -82,14 +82,14 @@ export function LoginForm({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             disabled={isLoading}
-            className="w-full h-14 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-[#F8FAFC] dark:bg-zinc-900/70 px-4 py-4 text-base text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-zinc-500 transition-all focus:bg-white dark:focus:bg-zinc-900 focus:border-blue-800 focus:ring-2 focus:ring-blue-800/15 focus:outline-none disabled:opacity-60"
+            className="w-full h-11 rounded-xl border border-slate-200/90 dark:border-zinc-800 bg-[#F8FAFC] dark:bg-zinc-900/70 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-zinc-500 transition-all focus:bg-white dark:focus:bg-zinc-900 focus:border-blue-800 focus:ring-2 focus:ring-blue-800/15 focus:outline-none disabled:opacity-60"
           />
         </div>
 
         <div>
           <label
             htmlFor="password"
-            className="block text-sm font-semibold text-slate-800 dark:text-zinc-200 mb-2"
+            className="block text-xs font-semibold text-slate-800 dark:text-zinc-200 mb-1.5"
           >
             Senha
           </label>
@@ -101,22 +101,22 @@ export function LoginForm({
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             disabled={isLoading}
-            className="w-full h-14 rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-[#F8FAFC] dark:bg-zinc-900/70 px-4 py-4 text-base text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-zinc-500 transition-all focus:bg-white dark:focus:bg-zinc-900 focus:border-blue-800 focus:ring-2 focus:ring-blue-800/15 focus:outline-none disabled:opacity-60"
+            className="w-full h-11 rounded-xl border border-slate-200/90 dark:border-zinc-800 bg-[#F8FAFC] dark:bg-zinc-900/70 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-zinc-500 transition-all focus:bg-white dark:focus:bg-zinc-900 focus:border-blue-800 focus:ring-2 focus:ring-blue-800/15 focus:outline-none disabled:opacity-60"
           />
         </div>
 
-        <p className="text-center text-xs text-slate-400 dark:text-zinc-500 pt-1">
+        <p className="text-center text-[11px] text-slate-400 dark:text-zinc-500 pt-0.5">
           Credenciais demonstrativas já preenchidas — basta clicar em Entrar.
         </p>
 
         <button
           type="submit"
           disabled={isLoading || !isFormValid}
-          className="w-full h-14 rounded-2xl bg-blue-800 hover:bg-blue-700 text-white font-bold text-base shadow-xs transition-all active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none cursor-pointer flex items-center justify-center gap-2"
+          className="w-full h-11 rounded-xl bg-blue-800 hover:bg-blue-700 text-white font-bold text-sm shadow-xs transition-all active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none cursor-pointer flex items-center justify-center gap-2"
         >
           {isLoading ? (
             <>
-              <Loader2 className="size-5 animate-spin" />
+              <Loader2 className="size-4 animate-spin" />
               <span>Acessando...</span>
             </>
           ) : (
